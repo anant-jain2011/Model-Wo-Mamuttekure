@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Model Wa Mamuttekure</title>
+    </head>
+
+    <body>
+        <h1>Train and Save Model</h1>
+        <input type ="text" id="xs">
+        <input type ="text" id="ys">
+        <button id="trainButton">Train and Save Model</button>
+        <h1>Predict</h1>
+        <input type="text" id="predictInput" placeholder="Enter input for prediction">
+        <button onclick="predict()">Predict</button>
+
+        <script>
+            const ev = new EventSource("http://localhost:3000/events"); // EventSource for server-sent events
+
+
+            const trainModel = () => {
+                console.log("Training started...");
+                fetch("/train", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        xs: document.getElementById("xs").value.split("").map(s => s.charCodeAt(0)),
+                        ys: document.getElementById("ys").value.split("").map(s => s.charCodeAt(0)),
+                    }),
+                })
+                    .then((d) => d.text())
+                    .then((data) => {
+                        console.log(data);
+                        console.log("Model trained!");
+                    });
+            };
+
+            const predict = () => {
+                console.log("Thinking...");
+                fetch("/predict", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        input: document.getElementById("predictInput").value.split("").map(s => s.charCodeAt(0)),
+                    }),
+                })
+                    .then((d) => d.json())
+                    .then((data) => {
+                        console.log(data.map(c => String.fromCharCode(c)).join(""));
+                        console.log(data);
+                        console.log("Results are out!");
+                    });
+            };
+
+            document
+                .getElementById("trainButton")
+                .addEventListener("click", trainModel);
+        </script>
+    </body>
+</html>
